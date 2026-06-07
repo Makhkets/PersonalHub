@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hub
+      POSTGRES_PASSWORD: hubpassword
+      POSTGRES_DB: personalhub
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hub -d personalhub"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # Exposed for local debugging; remove if not needed
+    ports:
+      - "5432:5432"
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://hub:hubpassword@db:5432/personalhub?schema=public
+      JWT_SECRET: ${JWT_SECRET:-super-secret-dev-key-change-in-prod}
+      CORS_ORIGIN: http://localhost:8080,http://localhost:5173
+      PORT: "4000"
+      NODE_ENV: production
+    ports:
+      - "4000:4000"
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  db_data:

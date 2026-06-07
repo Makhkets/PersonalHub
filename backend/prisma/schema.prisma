@@ -1,0 +1,186 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String
+  theme     String   @default("dark")
+  createdAt DateTime @default(now())
+
+  notes       Note[]
+  journal     JournalEntry[]
+  snippets    Snippet[]
+  secrets     Secret[]
+  files       FileItem[]
+  kanban      KanbanTask[]
+  reminders   Reminder[]
+  sharedLinks SharedLink[]
+  backups     Backup[]
+  kbArticles  KBArticle[]
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  title     String
+  excerpt   String   @default("")
+  body      String   @default("")
+  tags      String[] @default([])
+  folder    String   @default("Personal")
+  pinned    Boolean  @default(false)
+  favorite  Boolean  @default(false)
+  trashed   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model JournalEntry {
+  id        String   @id @default(cuid())
+  date      String
+  title     String
+  body      String   @default("")
+  tags      String[] @default([])
+  words     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Snippet {
+  id          String   @id @default(cuid())
+  title       String
+  language    String
+  code        String   @default("")
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Secret {
+  id        String   @id @default(cuid())
+  name      String
+  username  String   @default("")
+  password  String   @default("")
+  url       String?
+  category  String   @default("General")
+  strength  String   @default("medium")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model FileItem {
+  id        String   @id @default(cuid())
+  name      String
+  type      String   @default("other")
+  size      Int      @default(0)
+  folder    String   @default("Documents")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model KanbanTask {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  tag         String?
+  column      String   @default("inbox")
+  due         String?
+  project     String   @default("Product Dashboard")
+  position    Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Reminder {
+  id        String   @id @default(cuid())
+  title     String
+  due       String   @default("")
+  done      Boolean  @default(false)
+  list      String   @default("Personal")
+  recurring String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model SharedLink {
+  id          String   @id @default(cuid())
+  title       String
+  url         String
+  views       Int      @default(0)
+  hasPassword Boolean  @default(false)
+  expires     String?
+  createdAt   DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Backup {
+  id    String   @id @default(cuid())
+  label String
+  date  DateTime @default(now())
+  size  Int      @default(0)
+  items Int      @default(0)
+  kind  String   @default("auto")
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model KBArticle {
+  id       String   @id @default(cuid())
+  title    String
+  category String   @default("Engineering")
+  excerpt  String   @default("")
+  links    String[] @default([])
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
